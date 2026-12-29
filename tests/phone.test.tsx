@@ -16,12 +16,8 @@ import { formatters, labels, resource, sections } from './fixtures';
 afterEach(cleanup);
 
 describe('ResourcesPage on a phone', () => {
-  it('lists the tiles and opens a tapped one after the side-effect', () => {
-    const order: string[] = [];
-    const onResourceClick = vi.fn(() => order.push('side-effect'));
-    const openUrl = vi.fn(async () => {
-      order.push('open');
-    });
+  it('lists the tiles as links and runs the side-effect on a tap', () => {
+    const onResourceClick = vi.fn();
     render(
       <ResourcesPage
         sections={sections}
@@ -30,15 +26,14 @@ describe('ResourcesPage on a phone', () => {
         labels={{ ...labels, title: '' }}
         formatters={formatters}
         onResourceClick={onResourceClick}
-        openUrl={openUrl}
       />
     );
     expect(screen.queryByText('Resources')).toBeNull();
     expect(screen.getByText('Sheet music')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Learn Theory' }));
+    const tile = screen.getByRole('link', { name: 'Open Learn Theory' });
+    expect(tile.getAttribute('href')).toBe(resource.url);
+    expect(fireEvent.click(tile)).toBe(true);
     expect(onResourceClick).toHaveBeenCalledWith(resource);
-    expect(openUrl).toHaveBeenCalledWith(resource.url);
-    expect(order).toEqual(['side-effect', 'open']);
   });
 
   it('shows the error, loading and empty states', () => {
@@ -52,7 +47,9 @@ describe('ResourcesPage on a phone', () => {
       />
     );
     expect(screen.getByRole('alert').textContent).toContain('Network down');
-    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
+      'Chargement'
+    );
     expect(screen.queryByText('No resources yet')).toBeNull();
     view.unmount();
 

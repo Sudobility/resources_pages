@@ -1,13 +1,14 @@
 /**
- * @fileoverview A single resource tile: a pressable card showing the icon,
- * title, description and shortened domain.
+ * @fileoverview A single resource tile: a link card showing the icon, title,
+ * description and shortened domain.
  *
  * One source for web and React Native, built only from
- * `@sudobility/ui/components`. The tile is a `Pressable` (a `<button>` on the
- * web, an RN `Pressable` on a phone; both announce a button, as the contract
- * has no role prop). A press runs `onClick` (analytics) and then opens the
- * URL with the platform's `openUrl`: a new tab on the web, the system browser
- * on a phone. Colors are the theme's semantic classes only.
+ * `@sudobility/ui/components`. The tile is a `Pressable` with `href`: on the
+ * web a real `<a href target="_blank" rel="noopener noreferrer">` (so
+ * middle-click, open-in-new-tab and copy-link work), on a phone a pressable
+ * announced as a link that opens the URL in the system browser. A press runs
+ * `onClick` (analytics) first, then the link opens. Colors are the theme's
+ * semantic classes only.
  */
 import {
   Column,
@@ -16,34 +17,27 @@ import {
   Row,
   Spacer,
   Text,
-  openUrl as platformOpenUrl,
 } from '@sudobility/ui/components';
 import type { ResourceTileProps } from './types';
 
-/*
-  Image and Text bring palette `dark:` classes of their own (from
-  @sudobility/design); the semantic `dark:` classes below override them.
-*/
 const TILE_CLASS =
-  'w-full min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md active:bg-muted';
+  'w-full min-w-0 rounded-xl border border-border bg-card p-4 no-underline shadow-sm transition-shadow hover:shadow-md active:bg-muted';
 
 export function ResourceTile({
   resource,
   shortenDomain,
   onClick,
   openAriaLabel,
-  openUrl = platformOpenUrl,
 }: ResourceTileProps) {
   return (
     <Pressable
+      href={resource.url}
+      target='_blank'
       label={
         openAriaLabel ? openAriaLabel(resource.title) : `Open ${resource.title}`
       }
       className={TILE_CLASS}
-      onClick={() => {
-        onClick?.(resource);
-        openUrl(resource.url).catch(() => undefined);
-      }}
+      onClick={onClick ? () => onClick(resource) : undefined}
     >
       <Row spacing='none' align='start' className='min-w-0 gap-4'>
         {resource.iconUrl ? (
@@ -55,32 +49,21 @@ export function ResourceTile({
             objectFit='contain'
             rounded='md'
             showLoader={false}
-            className='shrink-0 bg-transparent dark:bg-transparent'
+            className='shrink-0 bg-transparent'
           />
         ) : (
           <Spacer className='h-10 w-10 shrink-0 rounded-md bg-muted' />
         )}
         <Column spacing='none' className='min-w-0 flex-1'>
-          <Text
-            weight='semibold'
-            className='truncate text-foreground dark:text-foreground'
-          >
+          <Text weight='semibold' numberOfLines={1}>
             {resource.title}
           </Text>
           {resource.text ? (
-            <Text
-              size='sm'
-              color='muted'
-              className='mt-0.5 line-clamp-2 dark:text-muted-foreground'
-            >
+            <Text size='sm' color='muted' numberOfLines={2} className='mt-0.5'>
               {resource.text}
             </Text>
           ) : null}
-          <Text
-            size='xs'
-            color='muted'
-            className='mt-1 truncate dark:text-muted-foreground'
-          >
+          <Text size='xs' color='muted' numberOfLines={1} className='mt-1'>
             {shortenDomain(resource.url)}
           </Text>
         </Column>

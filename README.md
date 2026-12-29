@@ -49,10 +49,13 @@ It replaces `@sudobility/resources_pages_rn`.
 
 ## Behavior
 
-- A tile is a pressable card (a `<button>` on web, a `Pressable` on React
-  Native). A press calls `onResourceClick` / `onClick` first, then opens the URL with the
-  platform's `openUrl`: a new tab on web, the system browser on a phone.
-- The grid is one column on a phone and 1 / 2 / 3 columns on web viewports.
+- A tile is a link card: on web a real `<a href target="_blank"
+  rel="noopener noreferrer">` (middle-click, open-in-new-tab and copy-link
+  work), on React Native a `Pressable` announced as a link that opens the URL
+  in the system browser. A press calls `onResourceClick` / `onClick` first,
+  then the link opens.
+- The grid is one column below 768px wide, two from 768px (`md`) and three
+  from 1024px (`lg`), on web and on tablets alike.
 - `labels.title` or a section title passed as `''` is not shown;
   `labels.openAriaLabel(title)` names each tile (default `Open <title>`);
   `labels.loading` names the loading indicator (default `Loading`).

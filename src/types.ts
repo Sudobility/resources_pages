@@ -35,14 +35,12 @@ export interface ResourceTileProps {
   resource: Resource;
   shortenDomain: (url: string) => string;
   /**
-   * Side-effect on open (analytics), called before the URL opens. The tile
-   * opens `resource.url` itself: a new tab on the web, the system browser on
+   * Side-effect on open (analytics), called before the link opens. The tile
+   * is a link to `resource.url`: a new tab on the web, the system browser on
    * React Native.
    */
   onClick?: (resource: Resource) => void;
   openAriaLabel?: (title: string) => string;
-  /** Test seam: the platform's `openUrl` from `@sudobility/ui/components`. */
-  openUrl?: (url: string) => Promise<void>;
 }
 
 export interface ResourcesPageProps {
@@ -56,8 +54,6 @@ export interface ResourcesPageProps {
   /** Overrides the default empty state. */
   emptyStateComponent?: ReactNode;
   className?: string;
-  /** Test seam: the platform's `openUrl` from `@sudobility/ui/components`. */
-  openUrl?: (url: string) => Promise<void>;
 }
 
 /** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageLabels`. */

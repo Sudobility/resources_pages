@@ -12,18 +12,28 @@ function base(overrides: Partial<ResourcesPageProps> = {}): ResourcesPageProps {
     error: null,
     labels,
     formatters,
-    openUrl: vi.fn(async () => undefined),
     ...overrides,
   };
 }
 
-const tile = () => screen.getByRole('button', { name: 'Open Learn Theory' });
+const tile = () => screen.getByRole('link', { name: 'Open Learn Theory' });
 
 describe('ResourcesPage', () => {
   it('shows the loading indicator, labelled', () => {
     render(<ResourcesPage {...base({ isLoading: true })} />);
     expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
       'Loading'
+    );
+  });
+
+  it('names the loading indicator with labels.loading', () => {
+    render(
+      <ResourcesPage
+        {...base({ isLoading: true, labels: { ...labels, loading: 'Chargement' } })}
+      />
+    );
+    expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
+      'Chargement'
     );
   });
 
@@ -59,7 +69,7 @@ describe('ResourcesPage', () => {
       />
     );
     expect(
-      screen.getByRole('button', { name: 'Ouvrir Learn Theory' })
+      screen.getByRole('link', { name: 'Ouvrir Learn Theory' })
     ).toBeTruthy();
     expect(openAriaLabel).toHaveBeenCalledWith('Learn Theory');
   });
@@ -105,7 +115,7 @@ describe('ResourcesPage', () => {
     );
     expect(screen.queryByText('Resources')).toBeNull();
     expect(screen.queryByText('Sheet music')).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
   it('renders emptyStateComponent in place of the default empty state', () => {
@@ -135,40 +145,48 @@ describe('ResourcesPage', () => {
     expect(screen.getByText('No resources yet')).toBeTruthy();
   });
 
-  it('runs onResourceClick, then opens the URL', () => {
-    const order: string[] = [];
-    const onResourceClick = vi.fn(() => order.push('side-effect'));
-    const openUrl = vi.fn(async () => {
-      order.push('open');
-    });
-    render(
-      <ResourcesPage {...base({ sections, onResourceClick, openUrl })} />
-    );
-    fireEvent.click(tile());
-    expect(onResourceClick).toHaveBeenCalledWith(resource);
-    expect(openUrl).toHaveBeenCalledWith('https://www.musictheory.net/lessons');
-    expect(order).toEqual(['side-effect', 'open']);
+  it('is a real link that opens the resource in a new tab', () => {
+    render(<ResourcesPage {...base({ sections })} />);
+    const link = tile();
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('https://www.musictheory.net/lessons');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('opens a new tab with the platform openUrl by default', () => {
+  it('runs onResourceClick on a click and lets the link navigate', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    render(<ResourcesPage {...base({ sections, openUrl: undefined })} />);
-    fireEvent.click(tile());
-    expect(open).toHaveBeenCalledWith(
-      'https://www.musictheory.net/lessons',
-      '_blank',
-      'noopener,noreferrer'
-    );
+    const onResourceClick = vi.fn();
+    render(<ResourcesPage {...base({ sections, onResourceClick })} />);
+    // `true`: the click was not cancelled, so the browser follows the link.
+    expect(fireEvent.click(tile())).toBe(true);
+    expect(onResourceClick).toHaveBeenCalledTimes(1);
+    expect(onResourceClick).toHaveBeenCalledWith(resource);
+    // The anchor navigates; nothing opens a window by script.
+    expect(open).not.toHaveBeenCalled();
     open.mockRestore();
   });
 
-  it('does not surface a failed open', async () => {
-    const openUrl = vi.fn(async () => {
-      throw new Error('cannot open');
-    });
-    render(<ResourcesPage {...base({ sections, openUrl })} />);
-    fireEvent.click(tile());
-    await Promise.resolve();
-    expect(screen.queryByRole('alert')).toBeNull();
+  it('is a link without an onResourceClick', () => {
+    render(<ResourcesPage {...base({ sections })} />);
+    expect(fireEvent.click(tile())).toBe(true);
+  });
+
+  it('truncates the title and domain to one line, the description to two', () => {
+    render(<ResourcesPage {...base({ sections })} />);
+    const style = (text: string) => screen.getByText(text).style;
+    expect(style('Learn Theory').whiteSpace).toBe('nowrap');
+    expect(style('Learn Theory').textOverflow).toBe('ellipsis');
+    expect(style('musictheory.net').whiteSpace).toBe('nowrap');
+    expect(style('Music theory basics').webkitLineClamp).toBe('2');
+  });
+
+  it('lays the tiles out 1 / 2 / 3 columns by width', () => {
+    const view = render(<ResourcesPage {...base({ sections })} />);
+    const grid = view.container.querySelector('.grid');
+    expect(grid?.className).toContain('grid-cols-1');
+    expect(grid?.className).toContain('md:grid-cols-2');
+    expect(grid?.className).toContain('lg:grid-cols-3');
   });
 });

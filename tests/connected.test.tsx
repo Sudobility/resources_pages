@@ -22,7 +22,7 @@ function givenResources(overrides = {}) {
   });
 }
 
-const tile = () => screen.getByRole('button', { name: /Learn Theory/ });
+const tile = () => screen.getByRole('link', { name: /Learn Theory/ });
 
 describe('ResourcesPageConnected', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -74,26 +74,23 @@ describe('ResourcesPageConnected', () => {
     expect(screen.getByRole('alert').textContent).toContain('Network down');
   });
 
-  it('opens the resource, after the onResourceClick side-effect', () => {
+  it('links the tile to the resource and runs onResourceClick on a click', () => {
     givenResources();
-    const order: string[] = [];
-    const onResourceClick = vi.fn(() => order.push('side-effect'));
-    const openUrl = vi.fn(async () => {
-      order.push('open');
-    });
+    const onResourceClick = vi.fn();
     render(
       <ResourcesPageConnected
         locale='en'
         labels={labels}
         onResourceClick={onResourceClick}
-        openUrl={openUrl}
       />
     );
-    fireEvent.click(tile());
+    expect(tile().getAttribute('href')).toBe(
+      'https://www.musictheory.net/lessons'
+    );
+    // `true`: the click was not cancelled, so the link navigates.
+    expect(fireEvent.click(tile())).toBe(true);
+    expect(onResourceClick).toHaveBeenCalledTimes(1);
     expect(onResourceClick).toHaveBeenCalledWith(resource);
-    expect(openUrl).toHaveBeenCalledTimes(1);
-    expect(openUrl).toHaveBeenCalledWith('https://www.musictheory.net/lessons');
-    expect(order).toEqual(['side-effect', 'open']);
   });
 
   it('passes labels.openAriaLabel through to the tiles', () => {
@@ -104,7 +101,7 @@ describe('ResourcesPageConnected', () => {
         labels={{ ...labels, openAriaLabel: title => `Abrir ${title}` }}
       />
     );
-    expect(screen.getByRole('button', { name: 'Abrir Learn Theory' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Abrir Learn Theory' })).toBeTruthy();
   });
 });
 
@@ -113,17 +110,14 @@ describe('ResourcesScreenConnected (deprecated RN name)', () => {
     expect(ResourcesScreenConnected).toBe(ResourcesPageConnected);
     givenResources();
     const onResourcePress = vi.fn();
-    const openUrl = vi.fn(async () => undefined);
     render(
       <ResourcesScreenConnected
         locale='en'
         labels={labels}
         onResourcePress={onResourcePress}
-        openUrl={openUrl}
       />
     );
-    fireEvent.click(tile());
+    expect(fireEvent.click(tile())).toBe(true);
     expect(onResourcePress).toHaveBeenCalledWith(resource);
-    expect(openUrl).toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@
  *
  * One source for web and React Native, built only from
  * `@sudobility/ui/components`. The grid is one column on a phone and grows to
- * two and three columns on wider web viewports. It does not scroll: place it
+ * two and three columns on wider windows (tablets, the web). It does not scroll: place it
  * in the app's scrolling screen (on React Native, a `ScrollView`).
  */
 import {
@@ -30,7 +30,6 @@ export function ResourcesPage({
   onResourceClick,
   emptyStateComponent,
   className,
-  openUrl,
 }: ResourcesPageProps) {
   return (
     <Column spacing='none' className={className}>
@@ -51,7 +50,7 @@ export function ResourcesPage({
 
       {isLoading && (
         <Row spacing='none' justify='center' className='py-12'>
-          <Spinner loadingText={labels.loading ?? 'Loading'} />
+          <Spinner ariaLabel={labels.loading ?? 'Loading'} />
         </Row>
       )}
 
@@ -71,7 +70,7 @@ export function ResourcesPage({
                 {section.title}
               </Heading>
             )}
-            <Grid gap='md' className='sm:grid-cols-2 lg:grid-cols-3'>
+            <Grid cols={{ sm: 1, md: 2, lg: 3 }} gap='md'>
               {section.resources.map(resource => (
                 <ResourceTile
                   key={resource.id}
@@ -79,7 +78,6 @@ export function ResourcesPage({
                   shortenDomain={formatters.shortenDomain}
                   onClick={onResourceClick}
                   openAriaLabel={labels.openAriaLabel}
-                  openUrl={openUrl}
                 />
               ))}
             </Grid>

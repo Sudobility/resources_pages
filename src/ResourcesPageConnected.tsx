@@ -22,8 +22,6 @@ export interface ResourcesPageConnectedProps {
   /** @deprecated `@sudobility/resources_pages_rn` name: use `onResourceClick`. */
   onResourcePress?: (resource: Resource) => void;
   className?: string;
-  /** Test seam: the platform's `openUrl` from `@sudobility/ui/components`. */
-  openUrl?: (url: string) => Promise<void>;
 }
 
 export function ResourcesPageConnected({
@@ -33,7 +31,6 @@ export function ResourcesPageConnected({
   onResourceClick,
   onResourcePress,
   className,
-  openUrl,
 }: ResourcesPageConnectedProps) {
   const { sections, isLoading, error } = useResources(locale);
   const onClick = onResourceClick ?? onResourcePress;
@@ -46,7 +43,6 @@ export function ResourcesPageConnected({
       formatters={{ shortenDomain, ...formatters }}
       onResourceClick={onClick}
       className={className}
-      openUrl={openUrl}
     />
   );
 }

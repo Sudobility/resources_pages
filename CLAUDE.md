@@ -19,21 +19,21 @@ decision 20, as `mcp_pages` did in phase 1c).
   platform file here. Non-UI libraries (`@sudobility/resources_client`,
   `@sudobility/types`) are imported directly.
 - Behavior that differs by device is a branch on `UI_PLATFORM` or a
-  capability, in the same file. Today none is needed: the grid is one column
-  on a phone (`Grid`'s default) and `sm:`/`lg:` columns on the web.
+  capability, in the same file. Today none is needed: the grid's
+  `cols={{ sm: 1, md: 2, lg: 3 }}` is read by window width on both platforms.
 - **Two tiers.** Presentational `ResourcesPage` / `ResourceTile` (data, state,
   copy via `labels`, formatting via `formatters`); connected
   `ResourcesPageConnected` (calls `resources_client`'s `useResources`).
   Loading / empty / error / content render as four independent blocks.
-- **A tile opens itself.** It is a `Pressable` card (announced as a button:
-  the contract has no role prop); a press runs `onClick` (analytics) first, then the platform's
-  `openUrl` (new tab on web, system browser on RN). `openUrl` is a prop only
-  as a test seam.
+- **A tile is a link.** It is a `Pressable` with `href={resource.url}` and
+  `target='_blank'`: a real `<a href rel="noopener noreferrer">` on web, a
+  link-announced pressable that opens the system browser on RN. A press runs
+  `onClick` (analytics) first, then the link opens (Pressable does it; no
+  `openUrl` call here).
 - Colors are the theme's semantic classes only (`text-foreground`,
   `text-muted-foreground`, `bg-card`, `border-border`, `bg-muted`) or the
-  components' `color` props. Never a palette class such as `gray-600`. The
-  tile also overrides the palette `dark:` classes that Image/Text bring from
-  the design system; keep those overrides.
+  components' `color` props. Never a palette class such as `gray-600`.
+  Text truncation is `numberOfLines`, not `truncate`/`line-clamp-*` classes.
 - Deprecated `resources_pages_rn` names (`ResourcesScreenConnected`,
   `onResourcePress`, `ResourcesScreen*` types) are aliases; remove them once
   no RN app uses them.
