@@ -5,7 +5,11 @@
  */
 import { useResources, shortenDomain } from '@sudobility/resources_client';
 import { ResourcesPage } from './ResourcesPage';
-import type { ResourcesPageFormatters, ResourcesPageLabels } from './types';
+import type {
+  Resource,
+  ResourcesPageFormatters,
+  ResourcesPageLabels,
+} from './types';
 
 export interface ResourcesPageConnectedProps {
   /** Locale to load, usually the app's current UI language. Falls back to en upstream. */
@@ -13,8 +17,13 @@ export interface ResourcesPageConnectedProps {
   labels: ResourcesPageLabels;
   /** Override the domain formatter; defaults to the client's shortenDomain. */
   formatters?: Partial<ResourcesPageFormatters>;
-  onResourceClick?: (resource: import('./types').Resource) => void;
+  /** Side-effect before a resource opens (analytics); the open still happens. */
+  onResourceClick?: (resource: Resource) => void;
+  /** @deprecated `@sudobility/resources_pages_rn` name: use `onResourceClick`. */
+  onResourcePress?: (resource: Resource) => void;
   className?: string;
+  /** Test seam: the platform's `openUrl` from `@sudobility/ui/components`. */
+  openUrl?: (url: string) => Promise<void>;
 }
 
 export function ResourcesPageConnected({
@@ -22,9 +31,12 @@ export function ResourcesPageConnected({
   labels,
   formatters,
   onResourceClick,
+  onResourcePress,
   className,
+  openUrl,
 }: ResourcesPageConnectedProps) {
   const { sections, isLoading, error } = useResources(locale);
+  const onClick = onResourceClick ?? onResourcePress;
   return (
     <ResourcesPage
       sections={sections}
@@ -32,8 +44,14 @@ export function ResourcesPageConnected({
       error={error?.message ?? null}
       labels={labels}
       formatters={{ shortenDomain, ...formatters }}
-      onResourceClick={onResourceClick}
+      onResourceClick={onClick}
       className={className}
+      openUrl={openUrl}
     />
   );
 }
+
+/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageConnected`. */
+export const ResourcesScreenConnected = ResourcesPageConnected;
+/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageConnectedProps`. */
+export type ResourcesScreenConnectedProps = ResourcesPageConnectedProps;

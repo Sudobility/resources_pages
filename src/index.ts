@@ -1,6 +1,11 @@
 export { ResourcesPage } from './ResourcesPage';
 export { ResourceTile } from './ResourceTile';
-export { ResourcesPageConnected } from './ResourcesPageConnected';
+export {
+  ResourcesPageConnected,
+  ResourcesScreenConnected,
+  type ResourcesPageConnectedProps,
+  type ResourcesScreenConnectedProps,
+} from './ResourcesPageConnected';
 
 export type {
   Resource,
@@ -9,5 +14,6 @@ export type {
   ResourcesPageLabels,
   ResourcesPageFormatters,
   ResourceTileProps,
+  ResourcesScreenLabels,
+  ResourcesScreenFormatters,
 } from './types';
-export type { ResourcesPageConnectedProps } from './ResourcesPageConnected';

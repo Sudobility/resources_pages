@@ -1,11 +1,23 @@
 /**
- * @fileoverview The resources page: a heading per section, each over a
- * responsive grid of tiles linking to a helper resource. Purely
- * presentational — data, state, copy and formatters all arrive via props.
- * Loading / empty / error / content render as four independent blocks.
+ * @fileoverview The resources page: a heading per section, each over a grid
+ * of tiles linking to a helper resource. Presentational: data, state, copy
+ * and formatters all arrive via props. Loading / empty / error / content
+ * render as four independent blocks.
+ *
+ * One source for web and React Native, built only from
+ * `@sudobility/ui/components`. The grid is one column on a phone and grows to
+ * two and three columns on wider web viewports. It does not scroll: place it
+ * in the app's scrolling screen (on React Native, a `ScrollView`).
  */
-import { colors, ui } from '@sudobility/design';
-import { LoadingSpinner } from './LoadingSpinner';
+import {
+  Alert,
+  Column,
+  Grid,
+  Heading,
+  Row,
+  Spinner,
+  Text,
+} from '@sudobility/ui/components';
 import { ResourceTile } from './ResourceTile';
 import type { ResourcesPageProps } from './types';
 
@@ -18,44 +30,48 @@ export function ResourcesPage({
   onResourceClick,
   emptyStateComponent,
   className,
+  openUrl,
 }: ResourcesPageProps) {
   return (
-    <div className={className}>
+    <Column spacing='none' className={className}>
       {labels.title !== '' && (
-        <h1 className='text-2xl font-bold mb-6 text-foreground'>
+        <Heading level={1} size='2xl' weight='bold' className='mb-6'>
           {labels.title}
-        </h1>
+        </Heading>
       )}
 
-      {error && (
-        <div
-          className={`mb-6 p-4 rounded-lg border ${colors.component.alert.error.base} ${colors.component.alert.error.dark}`}
-          role='alert'
-        >
-          <p className='text-sm font-medium'>{labels.errorTitle}</p>
-          <p className={`text-sm ${colors.component.alert.error.icon}`}>
-            {error}
-          </p>
-        </div>
-      )}
+      {error ? (
+        <Alert
+          variant='error'
+          title={labels.errorTitle}
+          description={error}
+          className='mb-6'
+        />
+      ) : null}
 
-      {isLoading && <LoadingSpinner />}
+      {isLoading && (
+        <Row spacing='none' justify='center' className='py-12'>
+          <Spinner loadingText={labels.loading ?? 'Loading'} />
+        </Row>
+      )}
 
       {!isLoading &&
         sections.length === 0 &&
         (emptyStateComponent ?? (
-          <p className={`${ui.text.muted} text-center py-8`}>{labels.empty}</p>
+          <Text color='muted' align='center' className='py-8'>
+            {labels.empty}
+          </Text>
         ))}
 
       {!isLoading &&
         sections.map(section => (
-          <section key={section.id} className='mb-10'>
+          <Column key={section.id} spacing='none' className='mb-10'>
             {section.title !== '' && (
-              <h2 className='text-xl font-semibold mb-4 text-foreground'>
+              <Heading level={2} size='xl' weight='semibold' className='mb-4'>
                 {section.title}
-              </h2>
+              </Heading>
             )}
-            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
+            <Grid gap='md' className='sm:grid-cols-2 lg:grid-cols-3'>
               {section.resources.map(resource => (
                 <ResourceTile
                   key={resource.id}
@@ -63,11 +79,12 @@ export function ResourcesPage({
                   shortenDomain={formatters.shortenDomain}
                   onClick={onResourceClick}
                   openAriaLabel={labels.openAriaLabel}
+                  openUrl={openUrl}
                 />
               ))}
-            </div>
-          </section>
+            </Grid>
+          </Column>
         ))}
-    </div>
+    </Column>
   );
 }
