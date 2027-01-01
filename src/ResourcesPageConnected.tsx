@@ -19,7 +19,7 @@ export interface ResourcesPageConnectedProps {
   formatters?: Partial<ResourcesPageFormatters>;
   /** Side-effect before a resource opens (analytics); the open still happens. */
   onResourceClick?: (resource: Resource) => void;
-  /** @deprecated `@sudobility/resources_pages_rn` name: use `onResourceClick`. */
+  /** @deprecated Former React Native name: use `onResourceClick`. */
   onResourcePress?: (resource: Resource) => void;
   className?: string;
 }
@@ -47,7 +47,7 @@ export function ResourcesPageConnected({
   );
 }
 
-/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageConnected`. */
+/** @deprecated Former React Native name: use `ResourcesPageConnected`. */
 export const ResourcesScreenConnected = ResourcesPageConnected;
-/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageConnectedProps`. */
+/** @deprecated Former React Native name: use `ResourcesPageConnectedProps`. */
 export type ResourcesScreenConnectedProps = ResourcesPageConnectedProps;

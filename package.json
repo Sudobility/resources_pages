@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/resources_pages",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Resources catalog page (tile grid of language-specific helper links) for web and React Native apps, built on @sudobility/ui",
   "type": "module",
   "main": "dist/index.js",

@@ -56,7 +56,7 @@ export interface ResourcesPageProps {
   className?: string;
 }
 
-/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageLabels`. */
+/** @deprecated Former React Native name: use `ResourcesPageLabels`. */
 export type ResourcesScreenLabels = ResourcesPageLabels;
-/** @deprecated `@sudobility/resources_pages_rn` name: use `ResourcesPageFormatters`. */
+/** @deprecated Former React Native name: use `ResourcesPageFormatters`. */
 export type ResourcesScreenFormatters = ResourcesPageFormatters;
